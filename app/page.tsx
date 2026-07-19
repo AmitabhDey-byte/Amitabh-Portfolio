@@ -138,7 +138,7 @@ function MusicPlayer() {
     <div className="music-player">
       <audio
         ref={audio}
-        src="/media/dandelions.mp3"
+        src="/media/Dandelions.mp3"
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
         onEnded={() => setPlaying(false)}
