@@ -1,0 +1,4 @@
+fastapi
+psycopg[binary]
+pydantic[email]
+uvicorn[standard]
