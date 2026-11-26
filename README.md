@@ -21,4 +21,4 @@ uvicorn main:app --reload
 
 Open `http://localhost:3000`.
 
-The contact form stores submissions in the `contacts` table. Replace the placeholder project, certificate, and social links in `app/page.tsx` with your real details. Add a licensed `dandelions.mp3` file at `public/media/dandelions.mp3` for the music player.
+The contact form stores submissions in the `contacts` table.
