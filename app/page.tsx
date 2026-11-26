@@ -1,341 +1,187 @@
 'use client'
 
-import { FormEvent, useEffect, useRef, useState } from 'react'
-import {
-  ArrowUpRight,
-  Blocks,
-  Bot,
-  BrainCircuit,
-  Code2,
-  Cpu,
-  Mail,
-  Music2,
-  Network,
-  Pause,
-  Play,
-  Rocket,
-  Sparkles
-} from 'lucide-react'
-import { FaGithub, FaInstagram, FaLinkedinIn } from 'react-icons/fa6'
+import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react'
+import Image from 'next/image'
+import { ArrowDownRight, ArrowUp, ArrowUpRight, AudioLines, Menu, Pause, Play, X } from 'lucide-react'
+import { FaGithub } from 'react-icons/fa6'
 
+const github = 'https://github.com/AmitabhDey-byte'
+const linkedin = 'https://linkedin.com/in/amitabh-dey101'
 const projects = [
   {
-    number: '01',
-    title: 'WasteLens',
-    description: 'A CNN-powered waste classifier with image upload, confidence scoring, and disposal guidance.',
-    tags: ['React', 'FastAPI', 'PyTorch'],
-    href: 'https://github.com/AmitabhDey-byte/CNN-Garbage-classifier',
-    accent: 'green',
-    icon: BrainCircuit
+    name: 'Midori', repo: 'Midori', art: 'midori', category: 'Robotics',
+    description: 'Teaching a 12-servo quadruped to walk. A MuJoCo simulation for testing gaits and training navigation policies.',
+    tools: 'Python / MuJoCo',
   },
   {
-    number: '02',
-    title: 'Bija-5M',
-    description: 'A 5-million-parameter decoder-only language model trained from scratch with a custom tokenizer.',
-    tags: ['Transformers', 'PyTorch', 'NLP'],
-    href: 'https://github.com/AmitabhDey-byte/BIJA-5M-Base',
-    accent: 'pink',
-    icon: Cpu
+    name: 'BIJA-150M-BASE', repo: 'BIJA-150M-BASE', art: 'bija', category: 'Language models',
+    description: 'A 149M-parameter language model trained from scratch on 5.84 billion English tokens, with its own tokenizer.',
+    tools: 'Transformers / Byte-level BPE',
   },
   {
-    number: '03',
-    title: 'SkillChain AI',
-    description: 'AI skill verification, GitHub evidence analysis, and portable on-chain credentials on Stellar.',
-    tags: ['TypeScript', 'Postgres', 'Stellar'],
-    href: 'https://github.com/AmitabhDey-byte/SkillChain_AI',
-    accent: 'cyan',
-    icon: Network
+    name: 'NAZAR ScamShield', repo: 'NAZAR-ScamShield', art: 'nazar', category: 'Applied security',
+    description: 'A web and mobile toolkit that checks suspicious messages, links, and QR codes and explains the signs of a scam.',
+    tools: 'FastAPI / React / Expo',
   },
-  {
-    number: '04',
-    title: 'Nebula Pool',
-    description: 'A production-style Stellar testnet dApp with Soroban contracts, wallet flows, and live RPC events.',
-    tags: ['Soroban', 'Rust', 'Freighter'],
-    href: 'https://github.com/AmitabhDey-byte/dapp-2',
-    accent: 'violet',
-    icon: Blocks
-  },
-  {
-    number: '05',
-    title: 'Mini RAG Search',
-    description: 'A compact semantic search engine using embeddings and FAISS for context-aware retrieval.',
-    tags: ['Python', 'FAISS', 'Embeddings'],
-    href: 'https://github.com/AmitabhDey-byte/semantic-search-engine',
-    accent: 'amber',
-    icon: Bot
-  }
 ]
 
-const skillGroups = [
-  {
-    title: 'AI & machine learning',
-    copy: 'From computer vision to language models, with the training and evaluation work exposed.',
-    skills: ['PyTorch', 'Transformers', 'CNNs', 'Tokenization', 'Embeddings', 'FAISS', 'RAG'],
-    icon: BrainCircuit
-  },
-  {
-    title: 'Full-stack systems',
-    copy: 'Typed interfaces, resilient APIs, persistence, migrations, and the glue that makes them feel simple.',
-    skills: ['Next.js', 'React', 'TypeScript', 'FastAPI', 'PostgreSQL', 'SQLAlchemy', 'Alembic'],
-    icon: Code2
-  },
-  {
-    title: 'Web3 engineering',
-    copy: 'Wallet-aware products backed by testable contracts and real on-chain event flows.',
-    skills: ['Stellar', 'Soroban', 'Rust', 'Freighter', 'Smart contracts', 'RPC events'],
-    icon: Blocks
-  },
-  {
-    title: 'Shipping discipline',
-    copy: 'The less glamorous parts that turn a prototype into something another person can trust.',
-    skills: ['REST APIs', 'Testing', 'CI/CD', 'GitHub API', 'Responsive UI', 'Documentation'],
-    icon: Rocket
-  }
-]
+function Brand() {
+  return <a className="brand" href="#top" aria-label="Amitabh Dey, back to top">
+    <span className="brand-symbol" aria-hidden="true"><AudioLines /></span>
+    Amitabh Dey<span className="amber">.</span>
+  </a>
+}
 
-const posts = [
-  {
-    number: '01',
-    read: '08 min read',
-    title: 'What 5 million parameters taught me about language models.',
-    copy: 'A build log on tokenizers, causal attention, noisy evaluation, and the value of treating the first run as a postmortem.',
-    href: 'https://github.com/AmitabhDey-byte/BIJA-5M-Base'
-  },
-  {
-    number: '02',
-    read: '07 min read',
-    title: 'Can proof of skill become portable?',
-    copy: 'Inside SkillChain AI: turning repository evidence into structured assessments and wallet-owned credentials.',
-    href: 'https://github.com/AmitabhDey-byte/SkillChain_AI'
-  },
-  {
-    number: '03',
-    read: '06 min read',
-    title: 'Building a dApp reviewers can actually verify.',
-    copy: 'Lessons from Nebula Pool on contract evidence, wallet UX, live RPC events, mobile states, and CI that earns trust.',
-    href: 'https://github.com/AmitabhDey-byte/dapp-2'
-  }
-]
+function Header() {
+  const [open, setOpen] = useState(false)
+  const toggle = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    if (!open) return
+    function escape(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        setOpen(false)
+        toggle.current?.focus()
+      }
+    }
+    window.addEventListener('keydown', escape)
+    return () => window.removeEventListener('keydown', escape)
+  }, [open])
+  return <header className="topbar">
+    <div className="container nav-row">
+      <Brand />
+      <nav id="navigation" aria-label="Main navigation" className={open ? 'nav-links open' : 'nav-links'} onClick={() => setOpen(false)}>
+        <a href="#work">Projects</a><a href="#about">About</a>
+        <a href={github} rel="noreferrer" target="_blank">GitHub <ArrowUpRight size={13} /></a>
+      </nav>
+      <a className="contact-link" href="#contact" onClick={() => setOpen(false)}>Get in touch <ArrowUpRight size={16} /></a>
+      <button className="menu-toggle" ref={toggle} type="button" aria-label={open ? 'Close navigation' : 'Open navigation'} aria-controls="navigation" aria-expanded={open} onClick={() => setOpen(!open)}>
+        {open ? <X /> : <Menu />}
+      </button>
+    </div>
+  </header>
+}
 
 function MusicPlayer() {
   const audio = useRef<HTMLAudioElement>(null)
   const [playing, setPlaying] = useState(false)
-
+  const [failed, setFailed] = useState(false)
   async function toggle() {
     if (!audio.current) return
-    if (!audio.current.paused) {
-      audio.current.pause()
-      return
-    }
+    if (!audio.current.paused) return audio.current.pause()
     try {
+      setFailed(false)
       await audio.current.play()
     } catch {
-      setPlaying(false)
+      setFailed(true)
     }
   }
-
-  return (
-    <div className="music-player">
-      <audio
-        ref={audio}
-        src="/media/Dandelions.mp3"
-        onPlay={() => setPlaying(true)}
-        onPause={() => setPlaying(false)}
-        onEnded={() => setPlaying(false)}
-      />
-      <div className={`music-art${playing ? ' is-playing' : ''}`}><Music2 aria-hidden="true" /></div>
-      <div className="track-copy"><span>Amitabh&apos;s repeat</span><strong>Dandelions</strong><small>Ruth B.</small></div>
-      <button className="music-toggle" type="button" onClick={toggle} aria-label={playing ? 'Pause Dandelions' : 'Play Dandelions'}>
-        {playing ? <Pause aria-hidden="true" /> : <Play aria-hidden="true" />}
-      </button>
-    </div>
-  )
+  return <div className="player">
+    <audio ref={audio} preload="none" src="/media/Dandelions.mp3" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onEnded={() => setPlaying(false)} />
+    <button className="play-button" type="button" onClick={toggle} aria-label={playing ? 'Pause Dandelions' : 'Play Dandelions'}>
+      {playing ? <Pause size={15} fill="currentColor" /> : <Play size={15} fill="currentColor" />}
+    </button>
+    <div><span className="mono player-label" role="status">{failed ? 'Playback unavailable' : playing ? 'Now playing' : 'Studio playlist'}</span>
+      <span className="track">Dandelions <span>/ Ruth B.</span></span></div>
+  </div>
 }
 
-export default function Home() {
-  const [status, setStatus] = useState('')
+const technologies = ['Python', 'MuJoCo', 'PyTorch', 'Transformers', 'React', 'FastAPI', 'PostgreSQL']
 
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => entries.forEach((entry) => entry.isIntersecting && entry.target.classList.add('visible')),
-      { threshold: 0.12 }
-    )
-    document.querySelectorAll('.reveal').forEach((element) => observer.observe(element))
-    return () => observer.disconnect()
-  }, [])
-
+function ContactForm() {
+  const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle')
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    setStatus('sending...')
+    if (status === 'sending') return
     const form = event.currentTarget
+    setStatus('sending')
     try {
       const response = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(Object.fromEntries(new FormData(form)))
+        body: JSON.stringify(Object.fromEntries(new FormData(form))),
       })
-      if (!response.ok) throw new Error()
+      if (!response.ok) throw new Error('Contact service unavailable')
       form.reset()
-      setStatus('message received - thank you.')
+      setStatus('sent')
     } catch {
-      setStatus('could not send right now - please use one of my socials.')
+      setStatus('error')
     }
   }
+  return <form className="contact-form" onSubmit={submit}>
+    <div className="form-row">
+      <label>Name<input autoComplete="name" name="name" required /></label>
+      <label>Email<input autoComplete="email" name="email" type="email" required /></label>
+    </div>
+    <label>Message<textarea name="message" rows={3} required /></label>
+    <button className="button primary" disabled={status === 'sending'} type="submit">{status === 'sending' ? 'Sending…' : 'Send message'} <ArrowUpRight size={16} /></button>
+    <div role="status" className="form-status">
+      {status === 'sent' && 'Thanks for reaching out. I’ve received your message.'}
+      {status === 'error' && <>The form couldn’t send your message. You can <a href={linkedin}>reach me on LinkedIn</a>.</>}
+    </div>
+  </form>
+}
 
-  return (
-    <>
-      <div className="noise" />
-      <header className="topbar">
-        <a className="brand" href="#top"><span className="brand-mark">*</span> amitabh<span className="brand-dot">.</span></a>
-        <nav aria-label="Portfolio navigation">
-          <a href="#about">about</a>
-          <a href="#skills">skills</a>
-          <a href="#work">work</a>
-          <a href="#writing">writing</a>
-          <a href="#contact">contact</a>
-        </nav>
-        <a className="status" href="#contact"><span /> open to good work</a>
-      </header>
-
-      <main>
-        <section id="top" className="scene hero scene-signal">
-          <div className="scene-art" />
-          <div className="hero-layout">
-            <div className="hero-copy reveal">
-              <p className="eyebrow">Amitabh Dey / portfolio 2026</p>
-              <h1>I build systems<br />that <em>think.</em></h1>
-              <p className="hero-intro">AI, full-stack, and blockchain builder turning ambitious technical ideas into products people can understand and trust.</p>
-              <div className="hero-actions">
-                <a className="button button-light" href="#work">Explore the builds <ArrowUpRight aria-hidden="true" /></a>
-                <a className="text-link" href="#contact">Let&apos;s connect <ArrowUpRight aria-hidden="true" /></a>
-              </div>
-            </div>
-            <div className="hero-side reveal">
-              <div className="hero-signal"><Sparkles aria-hidden="true" /><span>currently exploring</span><strong>small models, useful agents, verifiable software</strong></div>
-              <MusicPlayer />
-            </div>
+export default function Home() {
+  return <>
+    <a href="#main" className="skip">Skip to content</a>
+    <Header />
+    <main id="main">
+      <section className="hero" id="top" aria-labelledby="hero-title">
+        <Image className="hero-image" src="/art/workbench.webp" alt="" fill sizes="100vw" priority unoptimized />
+        <div className="hero-shade" />
+        <div className="container hero-inner">
+          <div className="hero-copy">
+            <p className="eyebrow"><span className="signal" />AI &amp; full-stack developer</p>
+            <h1 id="hero-title">Systems<br />that think<span className="amber">.</span></h1>
+            <p className="hero-intro">I’m <strong>Amitabh Dey</strong>. I build walking robots, train language models, and make software that helps people spot scams.</p>
+            <div className="actions"><a className="button primary" href="#work">Explore projects <ArrowDownRight size={17} /></a>
+              <a className="button outline" href={github} target="_blank" rel="noreferrer"><FaGithub size={17} /> GitHub profile</a></div>
           </div>
-          <div className="hero-stamp"><span>scroll</span><b>v</b></div>
-          <p className="scene-caption">01 / the introduction</p>
-        </section>
-
-        <section id="about" className="scene scene-desk light-scene">
-          <div className="scene-art" />
-          <div className="section-grid reveal">
-            <div><p className="eyebrow">02 / a little context</p><h2>Part engineer,<br /><span>part explorer.</span></h2></div>
-            <div className="about-copy">
-              <p>I&apos;m Amitabh. I work across machine learning, product engineering, and blockchain, usually wherever the system is complicated and the experience needs to feel calm.</p>
-              <p>My repos move from CNN inference to a Transformer trained from scratch, from PostgreSQL-backed APIs to Soroban contracts. Curiosity is the common architecture.</p>
-              <a className="text-link dark-link" href="#skills">See the stack <ArrowUpRight aria-hidden="true" /></a>
-            </div>
+          <MusicPlayer />
+        </div>
+        <div className="wave" aria-hidden="true">{Array.from({ length: 140 }, (_, i) => {
+          const envelope = Math.abs(Math.sin(i * .064) * Math.cos(i * .13))
+          return <i key={i} style={{ height: Math.round(4 + 29 * envelope * (.2 + .8 * Math.abs(Math.sin(i * 1.32)))) + 'px', '--delay': (i % 11) * -.14 + 's' } as CSSProperties} />
+        })}</div>
+      </section>
+      <div className="tool-strip" aria-label="Technologies">
+        <div className="container tool-list">{technologies.map(tool => <span key={tool}>{tool}</span>)}</div>
+      </div>
+      <section id="work" className="container work" aria-labelledby="projects-heading">
+        <div className="section-head"><div><p className="eyebrow"><span className="dash" />Project index</p><h2 id="projects-heading">Selected work<span className="amber">.</span></h2></div>
+          <a className="quiet-link" href={github + '?tab=repositories'} target="_blank" rel="noreferrer">All repositories <ArrowUpRight size={16} /></a></div>
+        <div className="project-grid">{projects.map(project =>
+          <a key={project.repo} className="project" href={github + '/' + project.repo} target="_blank" rel="noreferrer" aria-label={'Explore ' + project.name + ' on GitHub'}>
+            <div className="cover"><Image src={'/art/' + project.art + '.webp'} alt="" fill unoptimized sizes="(max-width: 700px) 92vw, 31vw" /></div>
+            <div className="project-info"><p className="category">{project.category}</p><div className="project-title"><h3>{project.name}</h3><ArrowUpRight size={23} /></div>
+              <p>{project.description}</p><div className="project-tools mono">{project.tools}</div></div>
+          </a>)}</div>
+      </section>
+      <section id="about" className="about">
+        <div className="container split">
+          <div><p className="eyebrow"><span className="dash" />About me</p><h2>Behind the<br />builds<span className="amber">.</span></h2></div>
+          <div className="about-copy"><p>I like building things I can put to the test.</p><p>Sometimes that means watching a robot find its footing in a simulator. Other times it means reading the first few sentences a model generates after a training run.</p>
+            <p>I work across Python, machine learning, and full-stack development. Away from the keyboard, I collect references, read about cities, and spend too long on the perfect playlist.</p>
+            <details className="about-detail" id="writing"><summary>From the notebook</summary>
+              <dl>
+                <dt>Good interfaces have a point of view.</dt><dd>On taste, restraint, and making decisions that help people move.</dd>
+                <dt>The underrated joy of shipping small.</dt><dd>Why the best projects often begin with a tiny, slightly weird first step.</dd>
+                <dt>Designing for the in-between moments.</dt><dd>Thoughts on loading states, empty states, and everything we usually skip.</dd>
+              </dl>
+            </details>
+            <a className="quiet-link" id="certificates" href="https://www.linkedin.com/in/amitabh-dey101/details/certifications/" target="_blank" rel="noreferrer">
+              View certifications on LinkedIn <ArrowUpRight size={16} aria-hidden="true" />
+            </a>
           </div>
-          <div className="fact-row reveal">
-            <div><b>05</b><span>selected builds</span></div>
-            <div><b>04</b><span>technical lanes</span></div>
-            <div><b>5M</b><span>small-model parameters</span></div>
-          </div>
-        </section>
-
-        <section id="skills" className="paper-section skills-section">
-          <div className="section-head reveal">
-            <div><p className="eyebrow">03 / working knowledge</p><h2>Useful depth,<br /><em>across the stack.</em></h2></div>
-            <p>Skills pulled from the systems<br />I&apos;ve actually been building.</p>
-          </div>
-          <div className="skill-grid">
-            {skillGroups.map((group) => {
-              const Icon = group.icon
-              return (
-                <article className="skill-card reveal" key={group.title}>
-                  <div className="skill-icon"><Icon aria-hidden="true" /></div>
-                  <h3>{group.title}</h3>
-                  <p>{group.copy}</p>
-                  <div className="skill-tags">{group.skills.map((skill) => <span key={skill}>{skill}</span>)}</div>
-                </article>
-              )
-            })}
-          </div>
-        </section>
-
-        <section id="work" className="scene scene-grid dark-scene">
-          <div className="scene-art" />
-          <div className="section-head reveal">
-            <div><p className="eyebrow">04 / selected GitHub work</p><h2>Five real<br /><em>systems.</em></h2></div>
-            <p>AI, APIs, smart contracts,<br />and the product thinking between.</p>
-          </div>
-          <div className="project-grid">
-            {projects.map((project) => {
-              const Icon = project.icon
-              return (
-                <a className={`project-card project-${project.accent} reveal`} href={project.href} target="_blank" rel="noreferrer" key={project.number}>
-                  <div className="project-top"><span className="project-number">{project.number}</span><span className="project-icon"><Icon aria-hidden="true" /></span></div>
-                  <h3>{project.title}</h3>
-                  <p>{project.description}</p>
-                  <div className="project-tags">{project.tags.map((tag) => <span key={tag}>{tag}</span>)}</div>
-                  <span className="project-meta">View repository <ArrowUpRight aria-hidden="true" /></span>
-                </a>
-              )
-            })}
-          </div>
-          <a className="github-cta reveal" href="https://github.com/AmitabhDey-byte" target="_blank" rel="noreferrer"><FaGithub aria-hidden="true" /> Explore all repositories <ArrowUpRight aria-hidden="true" /></a>
-        </section>
-
-        <section id="certificates" className="paper-section">
-          <div className="section-head reveal">
-            <div><p className="eyebrow">05 / proof of practice</p><h2>Certificates &<br /><em>milestones.</em></h2></div>
-            <p>The receipts, in case<br />you&apos;re curious.</p>
-          </div>
-          <div className="certificate-list reveal">
-            {[
-              ['01', 'Meta Front-End Developer', 'Meta / 2024'],
-              ['02', 'Google Data Analytics', 'Google / 2023'],
-              ['03', 'Responsive Web Design', 'freeCodeCamp / 2022']
-            ].map(([number, name, issuer]) => <div key={number}><span>{number}</span><strong>{name}</strong><small>{issuer}</small><ArrowUpRight aria-hidden="true" /></div>)}
-          </div>
-        </section>
-
-        <section id="writing" className="scene scene-notes light-scene">
-          <div className="scene-art" />
-          <div className="section-head reveal">
-            <div><p className="eyebrow">06 / build notes</p><h2>Things worth<br /><span>writing down.</span></h2></div>
-            <p>Field notes pulled from<br />the work behind the repos.</p>
-          </div>
-          <div className="post-grid">
-            {posts.map((post) => (
-              <article className="post-card reveal" key={post.number}>
-                <span>{post.number} / {post.read}</span>
-                <h3>{post.title}</h3>
-                <p>{post.copy}</p>
-                <a href={post.href} target="_blank" rel="noreferrer">Read the build notes <ArrowUpRight aria-hidden="true" /></a>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        <section id="contact" className="scene scene-orbit dark-scene contact-section">
-          <div className="scene-art" />
-          <div className="contact-layout reveal">
-            <div>
-              <p className="eyebrow">07 / say hello</p>
-              <h2>Build something<br /><em>interesting?</em></h2>
-              <p className="contact-lede">Tell me what you&apos;re making, learning, or wondering about. My inbox and socials are open.</p>
-              <div className="socials">
-                <a href="#contact-form"><Mail aria-hidden="true" /><span>Message</span></a>
-                <a href="https://github.com/AmitabhDey-byte" target="_blank" rel="noreferrer"><FaGithub aria-hidden="true" /><span>GitHub</span></a>
-                <a href="https://linkedin.com/in/amitabh-dey101" target="_blank" rel="noreferrer"><FaLinkedinIn aria-hidden="true" /><span>LinkedIn</span></a>
-                <a href="https://www.instagram.com/amitabh_dey/" target="_blank" rel="noreferrer"><FaInstagram aria-hidden="true" /><span>Instagram</span></a>
-              </div>
-            </div>
-            <form id="contact-form" onSubmit={submit}>
-              <label>Name<input name="name" required placeholder="Your name" /></label>
-              <label>Email<input type="email" name="email" required placeholder="you@example.com" /></label>
-              <label>Message<textarea name="message" rows={4} required placeholder="What's on your mind?" /></label>
-              <button className="button button-pink" type="submit">Send message <ArrowUpRight aria-hidden="true" /></button>
-              <p id="form-status" aria-live="polite">{status}</p>
-            </form>
-          </div>
-          <footer><span>2026 Amitabh Dey</span><span>made with curiosity + caffeine</span><a href="#top">back to top ^</a></footer>
-        </section>
-      </main>
-    </>
-  )
+        </div>
+      </section>
+      <section id="contact" className="container split contact">
+        <div><p className="eyebrow"><span className="dash" />Contact</p><h2>Let’s talk<span className="amber">.</span></h2>
+          <p className="contact-copy">Have a project in mind or a question about a build? I’d like to hear it.</p>
+          <div className="socials"><a href={linkedin}>LinkedIn <ArrowUpRight size={14} /></a><a href={github}>GitHub <ArrowUpRight size={14} /></a><a href="https://www.instagram.com/amitabh_dey/">Instagram <ArrowUpRight size={14} /></a></div>
+        </div><ContactForm />
+      </section>
+    </main>
+    <footer><div className="container foot"><Brand /><span className="mono">© 2026 Amitabh Dey</span><a href="#top">Back to top <ArrowUp size={15} /></a></div></footer>
+  </>
 }
