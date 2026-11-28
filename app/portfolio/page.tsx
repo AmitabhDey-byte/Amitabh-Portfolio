@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react'
 import Image from 'next/image'
+import { MotionConfig } from 'framer-motion'
+import { DecryptedLine, HeroArtwork, ReadingProgress, Reveal, TechnologyTicker, TiltedProject } from '../components/portfolio-motion'
 import { ArrowDownRight, ArrowUp, ArrowUpRight, AudioLines, Menu, Pause, Play, X } from 'lucide-react'
 import { FaGithub } from 'react-icons/fa6'
 
@@ -26,7 +28,7 @@ const projects = [
 ]
 
 function Brand() {
-  return <a className="brand" href="#top" aria-label="Amitabh Dey, back to top">
+  return <a className="brand" href="/" aria-label="Amitabh Dey, project depot">
     <span className="brand-symbol" aria-hidden="true"><AudioLines /></span>
     Amitabh Dey<span className="amber">.</span>
   </a>
@@ -47,6 +49,7 @@ function Header() {
     return () => window.removeEventListener('keydown', escape)
   }, [open])
   return <header className="topbar">
+    <ReadingProgress />
     <div className="container nav-row">
       <Brand />
       <nav id="navigation" aria-label="Main navigation" className={open ? 'nav-links open' : 'nav-links'} onClick={() => setOpen(false)}>
@@ -75,7 +78,7 @@ function MusicPlayer() {
       setFailed(true)
     }
   }
-  return <div className="player">
+  return <div id="studio" className="player" data-playing={playing}>
     <audio ref={audio} preload="none" src="/media/Dandelions.mp3" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onEnded={() => setPlaying(false)} />
     <button className="play-button" type="button" onClick={toggle} aria-label={playing ? 'Pause Dandelions' : 'Play Dandelions'}>
       {playing ? <Pause size={15} fill="currentColor" /> : <Play size={15} fill="currentColor" />}
@@ -121,18 +124,29 @@ function ContactForm() {
   </form>
 }
 
-export default function Home() {
-  return <>
+export default function Portfolio() {
+  useEffect(() => {
+    function openNotebook() {
+      if (window.location.hash === '#writing') {
+        document.querySelector<HTMLDetailsElement>('#writing')?.setAttribute('open', '')
+      }
+    }
+    openNotebook()
+    window.addEventListener('hashchange', openNotebook)
+    return () => window.removeEventListener('hashchange', openNotebook)
+  }, [])
+
+  return <MotionConfig reducedMotion="user">
     <a href="#main" className="skip">Skip to content</a>
     <Header />
     <main id="main">
       <section className="hero" id="top" aria-labelledby="hero-title">
-        <Image className="hero-image" src="/art/workbench.webp" alt="" fill sizes="100vw" priority unoptimized />
+        <HeroArtwork />
         <div className="hero-shade" />
         <div className="container hero-inner">
           <div className="hero-copy">
             <p className="eyebrow"><span className="signal" />AI &amp; full-stack developer</p>
-            <h1 id="hero-title">Systems<br />that think<span className="amber">.</span></h1>
+            <h1 id="hero-title">Systems<br /><DecryptedLine text="that think" /><span className="amber">.</span></h1>
             <p className="hero-intro">I’m <strong>Amitabh Dey</strong>. I build walking robots, train language models, and make software that helps people spot scams.</p>
             <div className="actions"><a className="button primary" href="#work">Explore projects <ArrowDownRight size={17} /></a>
               <a className="button outline" href={github} target="_blank" rel="noreferrer"><FaGithub size={17} /> GitHub profile</a></div>
@@ -144,21 +158,21 @@ export default function Home() {
           return <i key={i} style={{ height: Math.round(4 + 29 * envelope * (.2 + .8 * Math.abs(Math.sin(i * 1.32)))) + 'px', '--delay': (i % 11) * -.14 + 's' } as CSSProperties} />
         })}</div>
       </section>
-      <div className="tool-strip" aria-label="Technologies">
-        <div className="container tool-list">{technologies.map(tool => <span key={tool}>{tool}</span>)}</div>
-      </div>
+      <TechnologyTicker items={technologies} />
       <section id="work" className="container work" aria-labelledby="projects-heading">
-        <div className="section-head"><div><p className="eyebrow"><span className="dash" />Project index</p><h2 id="projects-heading">Selected work<span className="amber">.</span></h2></div>
-          <a className="quiet-link" href={github + '?tab=repositories'} target="_blank" rel="noreferrer">All repositories <ArrowUpRight size={16} /></a></div>
-        <div className="project-grid">{projects.map(project =>
-          <a key={project.repo} className="project" href={github + '/' + project.repo} target="_blank" rel="noreferrer" aria-label={'Explore ' + project.name + ' on GitHub'}>
+        <Reveal className="section-head"><div><p className="eyebrow"><span className="dash" />Project index</p><h2 id="projects-heading">Selected work<span className="amber">.</span></h2></div>
+          <a className="quiet-link" href={github + '?tab=repositories'} target="_blank" rel="noreferrer">All repositories <ArrowUpRight size={16} /></a></Reveal>
+        <div className="project-grid">{projects.map((project, index) =>
+          <Reveal key={project.repo} delay={index * 0.08}>
+          <TiltedProject name={project.name} href={github + '/' + project.repo}>
             <div className="cover"><Image src={'/art/' + project.art + '.webp'} alt="" fill unoptimized sizes="(max-width: 700px) 92vw, 31vw" /></div>
             <div className="project-info"><p className="category">{project.category}</p><div className="project-title"><h3>{project.name}</h3><ArrowUpRight size={23} /></div>
               <p>{project.description}</p><div className="project-tools mono">{project.tools}</div></div>
-          </a>)}</div>
+          </TiltedProject>
+          </Reveal>)}</div>
       </section>
       <section id="about" className="about">
-        <div className="container split">
+        <Reveal className="container split">
           <div><p className="eyebrow"><span className="dash" />About me</p><h2>Behind the<br />builds<span className="amber">.</span></h2></div>
           <div className="about-copy"><p>I like building things I can put to the test.</p><p>Sometimes that means watching a robot find its footing in a simulator. Other times it means reading the first few sentences a model generates after a training run.</p>
             <p>I work across Python, machine learning, and full-stack development. Away from the keyboard, I collect references, read about cities, and spend too long on the perfect playlist.</p>
@@ -173,15 +187,15 @@ export default function Home() {
               View certifications on LinkedIn <ArrowUpRight size={16} aria-hidden="true" />
             </a>
           </div>
-        </div>
+        </Reveal>
       </section>
       <section id="contact" className="container split contact">
-        <div><p className="eyebrow"><span className="dash" />Contact</p><h2>Let’s talk<span className="amber">.</span></h2>
+        <Reveal><p className="eyebrow"><span className="dash" />Contact</p><h2>Let’s talk<span className="amber">.</span></h2>
           <p className="contact-copy">Have a project in mind or a question about a build? I’d like to hear it.</p>
           <div className="socials"><a href={linkedin}>LinkedIn <ArrowUpRight size={14} /></a><a href={github}>GitHub <ArrowUpRight size={14} /></a><a href="https://www.instagram.com/amitabh_dey/">Instagram <ArrowUpRight size={14} /></a></div>
-        </div><ContactForm />
+        </Reveal><ContactForm />
       </section>
     </main>
     <footer><div className="container foot"><Brand /><span className="mono">© 2026 Amitabh Dey</span><a href="#top">Back to top <ArrowUp size={15} /></a></div></footer>
-  </>
+  </MotionConfig>
 }

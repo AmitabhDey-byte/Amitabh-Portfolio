@@ -72,9 +72,15 @@ h2 { font-size: clamp(60px, 5.8vw, 94px); line-height: .95; letter-spacing: -.01
 @keyframes pulse { 50% { transform: scaleY(.48); } }
 @keyframes appear { from { opacity: .2; transform: translateY(10px); } }
 .tool-strip { background: #191a17; border-block: 1px solid var(--line); }
-.tool-list { min-height: 47px; display: flex; gap: 18px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
-.tool-list span { display: inline-flex; align-items: center; gap: clamp(12px, 1.7vw, 28px); font: 11px/1.4 var(--mono); color: #c7c7bd; text-transform: uppercase; letter-spacing: .08em; }
-.tool-list span::before { content: ''; display: block; height: 4px; width: 4px; background: var(--amber); transform: rotate(45deg); }
+.ticker { display: flex; align-items: center; gap: 14px; }
+.ticker-window { overflow: hidden; flex: 1; min-width: 0; mask-image: linear-gradient(90deg, transparent, black 3%, black 97%, transparent); }
+.ticker-track { display: flex; width: max-content; min-width: 200%; animation: drift 32s linear infinite; }
+.ticker-set { display: flex; flex: 1 0 auto; justify-content: space-around; gap: 36px; margin: 0; padding: 0 18px; list-style: none; }
+.ticker-set li { white-space: nowrap; display: flex; gap: 18px; align-items: center; font: 11px/1.4 var(--mono); color: #c7c7bd; text-transform: uppercase; letter-spacing: .08em; }
+.ticker-set li::before { content: ''; height: 4px; width: 4px; background: var(--amber); transform: rotate(45deg); }
+.ticker-control { display: grid; place-items: center; width: 44px; height: 46px; color: var(--muted); border: 0; border-left: 1px solid var(--line); background: transparent; }
+.ticker-control:hover { color: var(--amber); }
+@keyframes drift { to { transform: translateX(-50%); } }
 .work, .about, .contact { padding-block: clamp(54px, 5.6vw, 94px); }
 .section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 27px; }
 .quiet-link { gap: 8px; color: #deded5; }
@@ -119,7 +125,6 @@ footer { border-top: 1px solid var(--line); }
 .state-card .button { margin-top: 24px; }
 @media (max-width: 900px) {
   .hero-shade { background: linear-gradient(90deg, #080908ed, #0b0b098c 50%, transparent 80%), linear-gradient(0deg, #0a0a09, transparent 25%); }
-  .tool-list { justify-content: center; column-gap: 24px; row-gap: 8px; padding-block: 12px; }
 }
 @media (max-width: 700px) {
   .nav-row { height: 60px; gap: 10px; }
@@ -137,8 +142,6 @@ footer { border-top: 1px solid var(--line); }
   .actions { margin-top: 20px; }
   .player { right: 0; top: 14px; bottom: auto; }
   .wave { height: 28px; overflow: hidden; }
-  .tool-list { padding-block: 11px; column-gap: 16px; }
-  .tool-list span { gap: 8px; font-size: 9px; }
   .project-grid, .split { grid-template-columns: 1fr; }
   .project-grid { gap: 24px; }
   .project-info { padding: 22px; }
@@ -176,4 +179,28 @@ footer { border-top: 1px solid var(--line); }
 }
 @media (max-width: 360px) {
   .nav-row .brand-symbol { display: none; }
+}
+
+.reading-progress { position: absolute; bottom: -1px; inset-inline: 0; height: 2px; background: var(--amber); transform-origin: left; pointer-events: none; }
+.hero-art, .hero-art-layer { position: absolute; inset: 0; }
+.hero-art { z-index: -3; overflow: hidden; }
+.hero-art-layer { inset-block: -8%; }
+.decode-line { white-space: pre; }
+.decode-cell { position: relative; display: inline-block; }
+.glyph-space { visibility: hidden; }
+.glyph-ink { position: absolute; inset: 0; text-align: center; color: var(--amber); }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.tilt-frame { height: 100%; perspective: 850px; }
+.tilt-frame .project { height: 100%; }
+.project-title svg, .actions a svg { transition: transform .22s ease; }
+.project:is(:hover,:focus-visible) .project-title svg { transform: translate(3px,-3px); }
+.actions a:first-child:is(:hover,:focus-visible) svg { transform: translate(2px,2px); }
+.hero:has(.player[data-playing="true"]) .wave i { animation: pulse .75s ease-in-out var(--delay) infinite; background: var(--amber); }
+@media (prefers-reduced-motion: reduce) {
+  .ticker { padding-block: 10px; }
+  .ticker-window { mask-image: none; }
+  .ticker-track { min-width: 0; width: 100%; }
+  .ticker-set { flex: 1 1 100%; min-width: 0; flex-wrap: wrap; gap: 8px 18px; padding: 0; }
+  .ticker-set[aria-hidden], .ticker-control { display: none; }
+  .project:hover img, .project:is(:hover,:focus-visible) svg, .actions a:first-child:is(:hover,:focus-visible) svg { transform: none; }
 }
